@@ -47,7 +47,7 @@ Our strategy is to build a dual-layered, hybrid offline architecture. We will co
 
 ### Solution Overview
 
-DeepShield is an offline Python application (via Streamlit) that analyzes either live webcam feeds or uploaded `.mp4` videos. It extracts faces, runs them through our dual-layer AI and Mathematical pipeline, and provides a real-time Risk Score alongside visual heatmaps explaining the detection reasoning.
+DeepShield is an offline dual-stack application (React frontend + FastAPI backend) that analyzes either live webcam feeds or uploaded `.mp4` videos. It extracts faces over real-time WebSockets, runs them through our dual-layer AI and Mathematical pipeline, and provides a real-time Risk Score alongside visual heatmaps explaining the detection reasoning back to the UI.
 
 ### Core Idea
 
@@ -67,17 +67,7 @@ Move deepfake computing to the edge (local machine) using optimized, lightweight
 
 ### High-Level Flow
 
-User / Live Camera → Streamlit Frontend → MediaPipe Face Crop → (Parallel) AI Model & FFT Analyzer → Local Scoring Engine → Streamlit UI Response
-
-### Architecture Description
-
-1.  **Input Manager:** Streamlit captures webcam frames or video file frames via OpenCV.
-2.  **Face Extractor:** MediaPipe instantly isolates the bounding box of the prominent face, cropping and reshaping it to 256x256 pixels.
-3.  **Parallel Analysis:**
-    - **AI Path:** A PyTorch model (EfficientNetV2) evaluates the face tensor for pixel inconsistencies.
-    - **Math Path:** Numpy converts the face to grayscale and applies a 2D Fast Fourier Transform to calculate high-frequency energy density.
-4.  **Risk Engine:** A weighted scoring mechanism fuses the probability outputs (70% AI, 30% FFT) into a final Confidence Risk percentage.
-5.  **Explainability Layer:** OpenCV generates a heatmap from the FFT spectrum and overlays it on the original frame returned to the UI.
+User / Live Camera → React Frontend → WebSocket (ws://) → FastAPI Backend → MediaPipe Face Crop → (Parallel) AI Model & FFT Analyzer → Local Scoring Engine → React UI Response 2. **Face Extractor:** MediaPipe instantly isolates the bounding box of the prominent face, cropping and reshaping it to 256x256 pixels. 3. **Parallel Analysis:** - **AI Path:** A PyTorch model (EfficientNetV2) evaluates the face tensor for pixel inconsistencies. - **Math Path:** Numpy converts the face to grayscale and applies a 2D Fast Fourier Transform to calculate high-frequency energy density. 4. **Risk Engine:** A weighted scoring mechanism fuses the probability outputs (70% AI, 30% FFT) into a final Confidence Risk percentage. 5. **Explainability Layer:** OpenCV generates a heatmap from the FFT spectrum. The backend returns this base64 image along with the risk thresholds via WebSocket for the React UI to paint over the original video element.
 
 ### Architecture Diagram
 
@@ -148,11 +138,15 @@ We selected the smaller variants of EfficientNetV2 (e.g., `efficientnetv2_s` or 
 
 ### Frontend
 
-- Streamlit
+- React (or Next.js/Vite)
+- TailwindCSS (Styling)
+- HTML5 Canvas & WebSockets API
 
 ### Backend
 
 - Python 3.10+
+- FastAPI (WebSocket & REST API Server)
+- Uvicorn (ASGI web server)
 - OpenCV (Image processing & Heatmap generation)
 - MediaPipe (Face Detection)
 
@@ -175,11 +169,10 @@ We selected the smaller variants of EfficientNetV2 (e.g., `efficientnetv2_s` or 
 
 ### API Endpoints List
 
-_(Note: As an offline monolithic application, there are no external REST APIs. However, internal modular function boundaries act as our APIs):_
+_(Note: The internal processing is modular, exposed via a FastAPI server):_
 
-- `detect_face(frame: np.ndarray) -> tuple`: Returns bounding box `(x, y, w, h)`.
-- `predict_ai(face_tensor: torch.Tensor) -> float`: Returns AI probability `0.0 - 1.0`.
-- `compute_fft_score(face_image: np.ndarray) -> tuple`: Returns `(score, heatmap_overlay)`.
+- `ws://localhost:8000/stream`: WebSocket endpoint for real-time live webcam frame analysis.
+- `POST /analyze/video`: REST endpoint for uploading and processing standalone `.mp4` files.
 
 ### API Testing Screenshots
 
@@ -207,23 +200,23 @@ _(Add Local Unit Test Screenshots here)_
 
 ### Checkpoint 5: Frontend Development & Explainability
 
-- **Deliverables:** Implementation of `app.py` UI and `src/explainability.py`, overlaying glowing heatmaps over the webcam feed.
+- **Deliverables:** Implementation of the React UI (`frontend/`) and the FastAPI WebSocket bridge in `main.py`, allowing the backend to stream glowing heatmaps over the webcam feed.
 
 ### Checkpoint 6: Deployment & Polish
 
-- **Deliverables:** End-to-end testing with Wi-Fi disabled, ensuring < 200ms frame latency and smooth Streamlit rendering.
+- **Deliverables:** End-to-end testing with Wi-Fi disabled, ensuring < 200ms frame latency and smooth React rendering.
 
 ---
 
 ## 11. End-to-End Workflow
 
-1.  User launches application via `streamlit run app.py` (No internet connection required).
+1.  User launches the local FastAPI server and the React frontend (No internet connection required).
 2.  User selects "Webcam Mode" or uploads an `.mp4` file.
-3.  System uses OpenCV to read frames and MediaPipe to detect/crop the face.
+3.  System streams frames via WebSocket to the FastAPI backend, which uses MediaPipe to detect/crop the face.
 4.  Cropped face is duplicated: Copy A goes to the PyTorch Neural Network, Copy B goes to the Numpy FFT analyzer.
 5.  Scores are generated instantly (e.g., AI: 0.82, FFT: 0.75).
 6.  The Risk Scoring Engine weights and combines the input into a final Confidence Metric (e.g., 80% Likely Synthetic).
-7.  The UI updates the dashboard dials and overlays a red FFT heatmap explanation on the user's screen.
+7.  The React UI receives the updated JSON payload via WebSocket, instantly snapping the dashboard dials and overlaying the heatmap explanation.
 
 ---
 
@@ -240,17 +233,17 @@ _(Add Local Unit Test Screenshots here)_
 - Fully functional, offline deepfake detection application.
 - Modular Python codebase organized cleanly into `src/` modules.
 - Dual-factor detection engine (AI + Frequency spectrum math).
-- Live Streamlit dashboard with Explainable visual heatmaps.
+- Live React dashboard with FastAPI WebSockets delivering explainable visual heatmaps.
 
 ---
 
 ## 14. Team Roles & Responsibilities
 
-| Member Name | Role                          | Responsibilities                                                                  |
-| ----------- | ----------------------------- | --------------------------------------------------------------------------------- |
-| TBD         | AI & ML Lead                  | MediaPipe extraction, PyTorch model definition & inference logic.                 |
-| TBD         | CV & Explainability Lead      | FFT frequency analysis, Risk Scoring logic, OpenCV Heatmap generation.            |
-| TBD         | Full-Stack & Integration Lead | Streamlit UI construction, architecture pipeline alignment, latency optimization. |
+| Member Name | Role                          | Responsibilities                                                                       |
+| ----------- | ----------------------------- | -------------------------------------------------------------------------------------- |
+| TBD         | AI & ML Lead                  | MediaPipe extraction, PyTorch model definition & inference logic.                      |
+| TBD         | CV & Explainability Lead      | FFT frequency analysis, Risk Scoring logic, OpenCV Heatmap generation.                 |
+| TBD         | Full-Stack & Integration Lead | React frontend construction, FastAPI WebSocket setup, architecture pipeline alignment. |
 
 ---
 

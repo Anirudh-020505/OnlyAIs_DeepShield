@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+python-multipart
+websockets
+opencv-python
+torch
+torchvision
+timm
+numpy
+mediapipe
+matplotlib
+pillow
