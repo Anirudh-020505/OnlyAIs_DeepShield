@@ -71,7 +71,31 @@ User / Live Camera → React Frontend → WebSocket (ws://) → FastAPI Backend 
 
 ### Architecture Diagram
 
-_(Add system architecture diagram image here)_
+```mermaid
+graph TD
+    User([User / Live Camera]) -->|Video Frames| Frontend[React Frontend]
+    Frontend -->|WebSocket base64| Backend[FastAPI Backend]
+
+    subgraph Backend Processing
+        Backend -->|Extract Frame| CV[OpenCV Image Decoder]
+        CV -->|Numpy Array| FaceDet[MediaPipe Face Extractor]
+
+        FaceDet -->|Cropped Face| AI[EfficientNetV2 AI Model]
+        FaceDet -->|Cropped Face (Grayscale)| Math[Fast Fourier Transform]
+
+        AI -->|AI Score (70%)| Scoring[Risk Engine]
+        Math -->|FFT Score (30%)| Scoring
+        Math -->|Heatmap Data| Exp[Explainability Layer]
+        Scoring -->|Final Risk %| Exp
+    end
+
+    Exp -->|Score + Heatmap JSON| Frontend
+    Frontend -->|Render UI Update| User
+
+    subgraph Data Store
+        Backend -->|Write Log| DB[(Local MongoDB)]
+    end
+```
 
 ---
 
@@ -79,7 +103,25 @@ _(Add system architecture diagram image here)_
 
 ### ER Diagram
 
-_(Add ER diagram image here)_
+```mermaid
+erDiagram
+    USERS {
+        string user_id PK
+        string username
+        string hashed_password
+        string role
+    }
+
+    AUDIT_LOGS {
+        string log_id PK
+        datetime timestamp
+        string user_id FK
+        string detection_mode
+        float final_risk_score
+    }
+
+    USERS ||--o{ AUDIT_LOGS : "generates"
+```
 
 - **Users Table**: `user_id`, `username`, `hashed_password`, `role`.
 - **AuditLogs Table**: `log_id`, `timestamp`, `user_id`, `detection_mode` (Webcam/Upload), `final_risk_score`.
