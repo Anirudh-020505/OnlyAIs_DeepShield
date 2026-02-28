@@ -79,11 +79,16 @@ _(Add system architecture diagram image here)_
 
 ### ER Diagram
 
-_(N/A - This project is designed strictly as a stateless local processing pipeline for maximum privacy. No user data, videos, or session states are persistently stored in a database.)_
+_(Add ER diagram image here)_
+
+- **Users Table**: `user_id`, `username`, `hashed_password`, `role`.
+- **AuditLogs Table**: `log_id`, `timestamp`, `user_id`, `detection_mode` (Webcam/Upload), `final_risk_score`.
 
 ### ER Diagram Description
 
-To uphold the core privacy requirement, DeepShield is entirely stateless. Frames are processed in memory and immediately discarded.
+To maintain our strict **100% Offline Privacy Guarantee**, we use **Local MongoDB (Community Server)** running exclusively on `localhost:27017` (No MongoDB Atlas Cloud).
+
+This database is used strictly for User Authentication (login credentials for security guards/journalists) and Audit Logging (recording _when_ a scan happened and the final score). **Video frames and image data are NEVER saved to the database.** They are processed in memory and instantly destroyed to ensure complete privacy.
 
 ---
 
@@ -157,7 +162,7 @@ We selected the smaller variants of EfficientNetV2 (e.g., `efficientnetv2_s` or 
 
 ### Database
 
-- None (Stateless for privacy)
+- Local MongoDB Community Server (Running on `localhost:27017` for Auth & Audit Logs)
 
 ### Deployment
 
@@ -172,7 +177,9 @@ We selected the smaller variants of EfficientNetV2 (e.g., `efficientnetv2_s` or 
 _(Note: The internal processing is modular, exposed via a FastAPI server):_
 
 - `ws://localhost:8000/stream`: WebSocket endpoint for real-time live webcam frame analysis.
+- `POST /auth/login`: REST endpoint for JWT User Authentication via Local MongoDB.
 - `POST /analyze/video`: REST endpoint for uploading and processing standalone `.mp4` files.
+- `GET /logs`: REST endpoint fetching audit history from Local MongoDB.
 
 ### API Testing Screenshots
 
@@ -210,19 +217,21 @@ _(Add Local Unit Test Screenshots here)_
 
 ## 11. End-to-End Workflow
 
-1.  User launches the local FastAPI server and the React frontend (No internet connection required).
-2.  User selects "Webcam Mode" or uploads an `.mp4` file.
-3.  System streams frames via WebSocket to the FastAPI backend, which uses MediaPipe to detect/crop the face.
-4.  Cropped face is duplicated: Copy A goes to the PyTorch Neural Network, Copy B goes to the Numpy FFT analyzer.
-5.  Scores are generated instantly (e.g., AI: 0.82, FFT: 0.75).
-6.  The Risk Scoring Engine weights and combines the input into a final Confidence Metric (e.g., 80% Likely Synthetic).
-7.  The React UI receives the updated JSON payload via WebSocket, instantly snapping the dashboard dials and overlaying the heatmap explanation.
+1.  User physically launches the Local MongoDB Server, the FastAPI server, and the React frontend (No internet connection required).
+2.  User authenticates into the React dashboard.
+3.  User selects "Webcam Mode" or uploads an `.mp4` file.
+4.  System streams frames via WebSocket to the FastAPI backend, which uses MediaPipe to detect/crop the face.
+5.  Cropped face is duplicated: Copy A goes to the PyTorch Neural Network, Copy B goes to the Numpy FFT analyzer.
+6.  Scores are generated instantly (e.g., AI: 0.82, FFT: 0.75).
+7.  The Risk Scoring Engine weights and combines the input into a final Confidence Metric (e.g., 80% Likely Synthetic).
+8.  The React UI receives the updated JSON payload via WebSocket, instantly snapping the dashboard dials and overlaying the heatmap explanation.
+9.  The FastAPI backend asynchronously writes a text-only Audit Log of the event to the Local MongoDB instance.
 
 ---
 
 ## 12. Demo & Video
 
-- **Live Demo Link:** (Running Locally via `localhost:8501`)
+- **Live Demo Link:** (Running Locally via React & FastAPI)
 - **Demo Video Link:** [TBD]
 - **GitHub Repository:** https://github.com/AyushCodes160/DeepFake_Detection-OnlyAIs.git
 
