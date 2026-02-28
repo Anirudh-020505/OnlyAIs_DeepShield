@@ -1,49 +1,281 @@
-# DeepShield: Offline Real-Time Deepfake Detection System
+# DeepShield
 
-## 🧠 High-Level Architecture
+DeepShield: An Offline Real-Time Deepfake Detection System.
 
-1. **Webcam / Video Upload**
-2. **Frame Extraction** (OpenCV)
-3. **Face Detection** (MediaPipe)
-4. **Face Crop & Preprocessing**
-5. **Parallel Analysis**:
-   - MesoNet CNN Classification
-   - FFT Frequency Artifact Analysis
-6. **Risk Scoring Engine**
-7. **Explainability Layer** (Heatmap + Metrics)
-8. **Streamlit Dashboard** (Offline)
+---
 
-## 🎯 Model Choice
+## 1. Problem Statement
 
-- **MesoNet**: Lightweight CNN, CPU friendly, designed for face forgery detection, perfect for offline hackathon use.
+### Problem Title
 
-## 🛠️ Tech Stack (All Free)
+Accessible and Privacy-Preserving Deepfake Detection
+
+### Problem Description
+
+Advancements in generative AI have enabled the creation of highly realistic synthetic media, including AI-generated faces in images and videos. Deepfake technology, while innovative, poses serious risks when misused for misinformation, identity fraud, impersonation, and reputational harm. As deepfake tools become more accessible, distinguishing between authentic and AI-generated video content becomes increasingly difficult for the average user. Existing detection solutions are often cloud-based, opaque, or limited in accessibility. There is a growing need for transparent, offline, real-time detection systems that empower users to verify authenticity independently.
+
+### Target Users
+
+- Journalists verifying video sources.
+- Security personnel during identity verification (e.g., video KYC).
+- Individuals seeking to authenticate potentially malicious media.
+- Organizations aiming to prevent reputational harm from synthetic media.
+
+### Existing Gaps
+
+- **Cloud Dependency:** Most current solutions require uploading sensitive video data to remote servers, compromising privacy.
+- **Black-Box Outputs:** Existing tools provide binary "real/fake" outputs without explaining _why_ the decision was made.
+- **Latency:** Cloud-based inference introduces latency, making real-time live webcam analysis difficult or impossible over slow networks.
+
+---
+
+## 2. Problem Understanding & Approach
+
+### Root Cause Analysis
+
+Current detection methods rely entirely on heavy, server-side neural networks that look for pixel-level blending errors. However, as Generative Adversarial Networks (GANs) improve, these pixel artifacts disappear. Furthermore, relying entirely on AI abstracts the reasoning away from the user, reducing trust.
+
+### Solution Strategy
+
+Our strategy is to build a dual-layered, hybrid offline architecture. We will combine a lightweight Convolutional Neural Network (EfficientNetV2/MesoNet) designed specifically for mesoscopic artifacts with a deterministic mathematical layer (Fast Fourier Transform) to analyze high-frequency spectral anomalies. By running both layers locally and fusing the scores, we achieve high accuracy, real-time speed, and guaranteed data privacy.
+
+---
+
+## 3. Proposed Solution
+
+### Solution Overview
+
+DeepShield is an offline Python application (via Streamlit) that analyzes either live webcam feeds or uploaded `.mp4` videos. It extracts faces, runs them through our dual-layer AI and Mathematical pipeline, and provides a real-time Risk Score alongside visual heatmaps explaining the detection reasoning.
+
+### Core Idea
+
+Move deepfake computing to the edge (local machine) using optimized, lightweight models while augmenting AI predictions with transparent frequency-domain mathematics to increase trust.
+
+### Key Features
+
+- **Webcam Detection Mode:** Analyze live video feeds in real-time.
+- **Video Upload Mode:** Process standalone `.mp4` files locally.
+- **Real-Time Authenticity Meter:** Live gauges showing confidence percentages.
+- **Heatmap Display:** Visual overlays highlighting the exact facial region triggering the anomaly.
+- **100% Offline Operation:** No API keys, no cloud dependencies, ensuring total privacy.
+
+---
+
+## 4. System Architecture
+
+### High-Level Flow
+
+User / Live Camera → Streamlit Frontend → MediaPipe Face Crop → (Parallel) AI Model & FFT Analyzer → Local Scoring Engine → Streamlit UI Response
+
+### Architecture Description
+
+1.  **Input Manager:** Streamlit captures webcam frames or video file frames via OpenCV.
+2.  **Face Extractor:** MediaPipe instantly isolates the bounding box of the prominent face, cropping and reshaping it to 256x256 pixels.
+3.  **Parallel Analysis:**
+    - **AI Path:** A PyTorch model (EfficientNetV2/MesoNet) evaluates the face tensor for pixel inconsistencies.
+    - **Math Path:** Numpy converts the face to grayscale and applies a 2D Fast Fourier Transform to calculate high-frequency energy density.
+4.  **Risk Engine:** A weighted scoring mechanism fuses the probability outputs (70% AI, 30% FFT) into a final Confidence Risk percentage.
+5.  **Explainability Layer:** OpenCV generates a heatmap from the FFT spectrum and overlays it on the original frame returned to the UI.
+
+### Architecture Diagram
+
+_(Add system architecture diagram image here)_
+
+---
+
+## 5. Database Design
+
+### ER Diagram
+
+_(N/A - This project is designed strictly as a stateless local processing pipeline for maximum privacy. No user data, videos, or session states are persistently stored in a database.)_
+
+### ER Diagram Description
+
+To uphold the core privacy requirement, DeepShield is entirely stateless. Frames are processed in memory and immediately discarded.
+
+---
+
+## 6. Dataset Selected
+
+### Dataset Name
+
+FaceForensics++ (and Deepfake Detection Challenge Dataset - for weights reference)
+
+### Source
+
+Technical University of Munich / AWS Deepfake Detection Challenge
+
+### Data Type
+
+MP4 Video clips of real and manipulated faces (Deepfakes, Face2Face, FaceSwap).
+
+### Selection Reason
+
+It is the industry standard benchmark for evaluating facial forgery detection networks.
+
+### Preprocessing Steps
+
+_(Pre-training only)_: Extracting frames, cropping faces via Haar Cascades/MediaPipe, resizing to uniform dimensions (256x256), and applying standard RGB normalization.
+
+---
+
+## 7. Model Selected
+
+### Model Name
+
+**EfficientNetV2 / MesoNet** (Implementation will utilize pre-trained weights).
+
+### Selection Reasoning
+
+MesoNet and smaller variants of EfficientNetV2 are incredibly lightweight. Unlike heavy models (e.g., XceptionNet) which require powerful GPUs, these models can execute inference in under 200ms on a standard laptop CPU, satisfying the real-time offline requirement.
+
+### Alternatives Considered
+
+- **XceptionNet:** Rejected due to high computational cost causing latency on CPU.
+- **Vision Transformers (ViT):** Rejected due to being too heavy for local real-time webcam processing.
+
+### Evaluation Metrics
+
+- Frame Processing Time (Target: < 200ms)
+- Accuracy (AUC - Area Under Curve on Deepfake datasets)
+- False Positive Rate on live, unmodified webcam feed (Target: near 0%).
+
+---
+
+## 8. Technology Stack
+
+### Frontend
+
+- Streamlit
+
+### Backend
 
 - Python 3.10+
-- PyTorch
-- OpenCV
-- NumPy
-- MediaPipe
-- Matplotlib
-- Streamlit (offline web app)
+- OpenCV (Image processing & Heatmap generation)
+- MediaPipe (Face Detection)
 
-_No paid APIs, no cloud, no external inference calls._
+### ML/AI
 
-## 📦 Project Structure
+- PyTorch (Model inference)
+- NumPy (FFT operations)
 
-```text
-deepshield/
-│
-├── models/
-│   └── mesonet.pth
-│
-├── src/
-│   ├── face_detection.py
-│   ├── mesonet_model.py
-│   ├── frequency_analysis.py
-│   ├── scoring.py
-│   └── heatmap.py
-│
-├── app.py
-└── requirements.txt
-```
+### Database
+
+- None (Stateless for privacy)
+
+### Deployment
+
+- Local Execution (Localhost)
+
+---
+
+## 9. API Documentation & Testing
+
+### API Endpoints List
+
+_(Note: As an offline monolithic application, there are no external REST APIs. However, internal modular function boundaries act as our APIs):_
+
+- `detect_face(frame: np.ndarray) -> tuple`: Returns bounding box `(x, y, w, h)`.
+- `predict_ai(face_tensor: torch.Tensor) -> float`: Returns AI probability `0.0 - 1.0`.
+- `compute_fft_score(face_image: np.ndarray) -> tuple`: Returns `(score, heatmap_overlay)`.
+
+### API Testing Screenshots
+
+_(Add Local Unit Test Screenshots here)_
+
+---
+
+## 10. Module-wise Development & Deliverables
+
+### Checkpoint 1: Research & Planning
+
+- **Deliverables:** Finalized `README.md`, defined library requirements in `requirements.txt`, created GitHub repository.
+
+### Checkpoint 2: Backend Development (Core Vision)
+
+- **Deliverables:** Implementation of `src/face_detection.py` using MediaPipe to accurately bound and crop faces from OpenCV frames.
+
+### Checkpoint 3: ML Model Integration
+
+- **Deliverables:** Implementation of `src/model.py`, successfully loading the `.pth` weights into PyTorch and returning prediction scores.
+
+### Checkpoint 4: Math & Scoring Engine
+
+- **Deliverables:** Implementation of `src/frequency_analysis.py` and `src/scoring.py` to handle the FFT physics layer and fuse the final risk percentage.
+
+### Checkpoint 5: Frontend Development & Explainability
+
+- **Deliverables:** Implementation of `app.py` UI and `src/explainability.py`, overlaying glowing heatmaps over the webcam feed.
+
+### Checkpoint 6: Deployment & Polish
+
+- **Deliverables:** End-to-end testing with Wi-Fi disabled, ensuring < 200ms frame latency and smooth Streamlit rendering.
+
+---
+
+## 11. End-to-End Workflow
+
+1.  User launches application via `streamlit run app.py` (No internet connection required).
+2.  User selects "Webcam Mode" or uploads an `.mp4` file.
+3.  System uses OpenCV to read frames and MediaPipe to detect/crop the face.
+4.  Cropped face is duplicated: Copy A goes to the PyTorch Neural Network, Copy B goes to the Numpy FFT analyzer.
+5.  Scores are generated instantly (e.g., AI: 0.82, FFT: 0.75).
+6.  The Risk Scoring Engine weights and combines the input into a final Confidence Metric (e.g., 80% Likely Synthetic).
+7.  The UI updates the dashboard dials and overlays a red FFT heatmap explanation on the user's screen.
+
+---
+
+## 12. Demo & Video
+
+- **Live Demo Link:** (Running Locally via `localhost:8501`)
+- **Demo Video Link:** [TBD]
+- **GitHub Repository:** https://github.com/AyushCodes160/DeepFake_Detection-OnlyAIs.git
+
+---
+
+## 13. Hackathon Deliverables Summary
+
+- Fully functional, offline deepfake detection application.
+- Modular Python codebase organized cleanly into `src/` modules.
+- Dual-factor detection engine (AI + Frequency spectrum math).
+- Live Streamlit dashboard with Explainable visual heatmaps.
+
+---
+
+## 14. Team Roles & Responsibilities
+
+| Member Name | Role                          | Responsibilities                                                                  |
+| ----------- | ----------------------------- | --------------------------------------------------------------------------------- |
+| TBD         | AI & ML Lead                  | MediaPipe extraction, PyTorch model definition & inference logic.                 |
+| TBD         | CV & Explainability Lead      | FFT frequency analysis, Risk Scoring logic, OpenCV Heatmap generation.            |
+| TBD         | Full-Stack & Integration Lead | Streamlit UI construction, architecture pipeline alignment, latency optimization. |
+
+---
+
+## 15. Future Scope & Scalability
+
+### Short-Term
+
+- Convert PyTorch (.pth) model to ONNX runtime format to further increase CPU inference speed by 30%.
+- Add a visual graph showing the historical anomalies plot over the last 10 seconds of video.
+
+### Long-Term
+
+- Implement multi-face tracking to independently score three or four people in a single frame.
+- Integrate audio-spectrum analysis to detect AI voice cloning alongside visual mismatch.
+
+---
+
+## 16. Known Limitations
+
+- **Resolution Dependency:** Highly compressed, very low-resolution faces may produce false negatives as pixel-level blending artifacts are destroyed by compression algorithms.
+- **Processing Latency:** While optimized, analyzing every single frame of a 60 FPS 4K video is mathematically impossible on a standard CPU; the system currently caps analysis at an optimized skip-frame interval.
+- **Extreme Angles:** Facial occlusion (e.g., hands blocking face) or extreme side-profiles may cause MediaPipe to drop the face bounding box temporarily.
+
+---
+
+## 17. Impact
+
+- **Accessibility:** Allows journalists and regular users to verify media without paying for enterprise APIs.
+- **Privacy First:** Guarantees that sensitive whistleblower or personal footage is not secretly uploaded to third-party corporate servers for model training.
+- **Digital Trust:** Combats the erosion of trust in digital video by providing a transparent, mathematically verifiable explanation for why a video is flagged as fake.
