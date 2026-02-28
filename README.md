@@ -12,7 +12,9 @@ Accessible and Privacy-Preserving Deepfake Detection
 
 ### Problem Description
 
-Advancements in generative AI have enabled the creation of highly realistic synthetic media, including AI-generated faces in images and videos. Deepfake technology, while innovative, poses serious risks when misused for misinformation, identity fraud, impersonation, and reputational harm. As deepfake tools become more accessible, distinguishing between authentic and AI-generated video content becomes increasingly difficult for the average user. Existing detection solutions are often cloud-based, opaque, or limited in accessibility. There is a growing need for transparent, offline, real-time detection systems that empower users to verify authenticity independently.
+Advancements in generative AI have enabled the creation of highly realistic synthetic media, including AI-generated faces in images and videos. Deepfake technology, while innovative, poses serious risks when misused for misinformation, identity fraud, impersonation, and reputational harm. As deepfake tools become more accessible, distinguishing between authentic and AI-generated video content becomes increasingly difficult for the average user.
+
+A specific, glaring problem is the inability to safely verify **live webcam feeds**. Existing detection solutions are almost entirely cloud-based. This means if a user wants to verify the authenticity of a live video call or a sensitive video file, they must upload that private media to a remote third-party server. This exposes the user to massive privacy and security risks. There is a growing, urgent need for transparent, **100% offline, real-time** detection systems that analyze webcam feeds and videos locally, empowering users to verify media authenticity independently without compromising their data.
 
 ### Target Users
 
@@ -23,9 +25,9 @@ Advancements in generative AI have enabled the creation of highly realistic synt
 
 ### Existing Gaps
 
-- **Cloud Dependency:** Most current solutions require uploading sensitive video data to remote servers, compromising privacy.
+- **Cloud Dependency & Privacy Risk:** Most current solutions require uploading sensitive, private video or live webcam data to remote servers. This is a massive privacy risk for journalists and enterprises.
 - **Black-Box Outputs:** Existing tools provide binary "real/fake" outputs without explaining _why_ the decision was made.
-- **Latency:** Cloud-based inference introduces latency, making real-time live webcam analysis difficult or impossible over slow networks.
+- **Latency on Live Feeds:** Cloud-based inference introduces network latency, making real-time live webcam analysis difficult, laggy, or impossible over slow networks.
 
 ---
 
@@ -37,7 +39,7 @@ Current detection methods rely entirely on heavy, server-side neural networks th
 
 ### Solution Strategy
 
-Our strategy is to build a dual-layered, hybrid offline architecture. We will combine a lightweight Convolutional Neural Network (EfficientNetV2/MesoNet) designed specifically for mesoscopic artifacts with a deterministic mathematical layer (Fast Fourier Transform) to analyze high-frequency spectral anomalies. By running both layers locally and fusing the scores, we achieve high accuracy, real-time speed, and guaranteed data privacy.
+Our strategy is to build a dual-layered, hybrid offline architecture. We will combine a state-of-the-art Convolutional Neural Network (**EfficientNetV2**) designed to catch mesoscopic pixel artifacts, with a deterministic mathematical layer (Fast Fourier Transform) to analyze high-frequency spectral anomalies. By running both layers entirely locally on the CPU and fusing the scores, we achieve high accuracy, real-time webcam speed, and guaranteed zero-data-leak privacy.
 
 ---
 
@@ -53,7 +55,7 @@ Move deepfake computing to the edge (local machine) using optimized, lightweight
 
 ### Key Features
 
-- **Webcam Detection Mode:** Analyze live video feeds in real-time.
+- **Live Webcam Detection Mode:** Analyze live video feeds in real-time, instantly catching deepfakes on camera without any network latency.
 - **Video Upload Mode:** Process standalone `.mp4` files locally.
 - **Real-Time Authenticity Meter:** Live gauges showing confidence percentages.
 - **Heatmap Display:** Visual overlays highlighting the exact facial region triggering the anomaly.
@@ -72,7 +74,7 @@ User / Live Camera → Streamlit Frontend → MediaPipe Face Crop → (Parallel)
 1.  **Input Manager:** Streamlit captures webcam frames or video file frames via OpenCV.
 2.  **Face Extractor:** MediaPipe instantly isolates the bounding box of the prominent face, cropping and reshaping it to 256x256 pixels.
 3.  **Parallel Analysis:**
-    - **AI Path:** A PyTorch model (EfficientNetV2/MesoNet) evaluates the face tensor for pixel inconsistencies.
+    - **AI Path:** A PyTorch model (EfficientNetV2) evaluates the face tensor for pixel inconsistencies.
     - **Math Path:** Numpy converts the face to grayscale and applies a 2D Fast Fourier Transform to calculate high-frequency energy density.
 4.  **Risk Engine:** A weighted scoring mechanism fuses the probability outputs (70% AI, 30% FFT) into a final Confidence Risk percentage.
 5.  **Explainability Layer:** OpenCV generates a heatmap from the FFT spectrum and overlays it on the original frame returned to the UI.
@@ -123,11 +125,11 @@ _(Pre-training only)_: Extracting frames, cropping faces via Haar Cascades/Media
 
 ### Model Name
 
-**EfficientNetV2 / MesoNet** (Implementation will utilize pre-trained weights).
+**EfficientNetV2** (Implementation will utilize pre-trained deepfake weights).
 
 ### Selection Reasoning
 
-MesoNet and smaller variants of EfficientNetV2 are incredibly lightweight. Unlike heavy models (e.g., XceptionNet) which require powerful GPUs, these models can execute inference in under 200ms on a standard laptop CPU, satisfying the real-time offline requirement.
+We selected the smaller variants of EfficientNetV2 (e.g., `efficientnetv2_s` or `b0`) because they offer state-of-the-art accuracy while remaining incredibly lightweight. Unlike legacy heavy models (e.g., XceptionNet) which require powerful GPUs and cloud compute, EfficientNetV2 can execute inference in under 200ms on a standard laptop CPU. This perfectly satisfies our strict requirement for real-time, offline live webcam processing.
 
 ### Alternatives Considered
 
