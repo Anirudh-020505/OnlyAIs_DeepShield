@@ -10,3 +10,7 @@ numpy
 mediapipe
 matplotlib
 pillow
+pymongo
+motor
+passlib[bcrypt]
+python-jose[cryptography]
