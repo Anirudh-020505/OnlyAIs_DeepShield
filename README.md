@@ -81,10 +81,10 @@ graph TD
         CV -->|Numpy Array| FaceDet[MediaPipe Face Extractor]
 
         FaceDet -->|Cropped Face| AI[EfficientNetV2 AI Model]
-        FaceDet -->|Cropped Face (Grayscale)| Math[Fast Fourier Transform]
+        FaceDet -->|Cropped Face - Grayscale| Math[Fast Fourier Transform]
 
-        AI -->|AI Score (70%)| Scoring[Risk Engine]
-        Math -->|FFT Score (30%)| Scoring
+        AI -->|AI Score 70%| Scoring[Risk Engine]
+        Math -->|FFT Score 30%| Scoring
         Math -->|Heatmap Data| Exp[Explainability Layer]
         Scoring -->|Final Risk %| Exp
     end
