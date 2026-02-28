@@ -290,11 +290,11 @@ _(Add Local Unit Test Screenshots here)_
 
 ## 14. Team Roles & Responsibilities
 
-| Member Name | Role                          | Responsibilities                                                                       |
-| ----------- | ----------------------------- | -------------------------------------------------------------------------------------- |
-| TBD         | AI & ML Lead                  | MediaPipe extraction, PyTorch model definition & inference logic.                      |
-| TBD         | CV & Explainability Lead      | FFT frequency analysis, Risk Scoring logic, OpenCV Heatmap generation.                 |
-| TBD         | Full-Stack & Integration Lead | React frontend construction, FastAPI WebSocket setup, architecture pipeline alignment. |
+| Member Name       | Role                          | Responsibilities                                                                       |
+| ----------------- | ----------------------------- | -------------------------------------------------------------------------------------- |
+| Ayush Kumar       | AI & ML Lead                  | MediaPipe extraction, PyTorch model definition & inference logic.                      |
+| Devanshu Prakash  | CV & Explainability Lead      | FFT frequency analysis, Risk Scoring logic, OpenCV Heatmap generation.                 |
+| Anirudh Panigrahi | Full-Stack & Integration Lead | React frontend construction, FastAPI WebSocket setup, architecture pipeline alignment. |
 
 ---
 
