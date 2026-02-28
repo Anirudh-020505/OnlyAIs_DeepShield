@@ -216,7 +216,7 @@ We selected the smaller variants of EfficientNetV2 (e.g., `efficientnetv2_s` or 
 
 ### API Endpoints List
 
-_(Note: The internal processing is modular, exposed via a FastAPI server):_
+The internal processing pipeline is modular and exposed via a FastAPI server:
 
 - `ws://localhost:8000/stream`: WebSocket endpoint for real-time live webcam frame analysis.
 - `POST /auth/login`: REST endpoint for JWT User Authentication via Local MongoDB.
@@ -225,7 +225,8 @@ _(Note: The internal processing is modular, exposed via a FastAPI server):_
 
 ### API Testing Screenshots
 
-_(Add Local Unit Test Screenshots here)_
+> **Status:** Pending Phase 4 Backend Integration.
+> _Screenshots from Postman and FastAPI Swagger UI will be uploaded here once the internal logic is connected to the backend routes._
 
 ---
 
