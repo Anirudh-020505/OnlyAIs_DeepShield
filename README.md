@@ -233,7 +233,7 @@ _(Add Local Unit Test Screenshots here)_
 
 - **Live Demo Link:** (Running Locally via React & FastAPI)
 - **Demo Video Link:** [TBD]
-- **GitHub Repository:** https://github.com/AyushCodes160/DeepFake_Detection-OnlyAIs.git
+- **GitHub Repository:** https://github.com/AyushCodes160/-hrsHackthontest.git
 
 ---
 
